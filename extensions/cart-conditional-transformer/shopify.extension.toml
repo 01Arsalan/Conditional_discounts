@@ -1,0 +1,22 @@
+name = "t:name"
+handle = "cart-conditional-transformer"
+uid = "7a5fac79-4ca2-d768-3fb7-e77224c9757cfdf517ab"
+type = "cart_transform"  # ✅ change this
+description = "t:description"
+api_version = "2025-07"
+
+[build]
+command = ""
+path = "dist/function.wasm"
+
+[[targeting]]
+target = "cart.transform.run"
+input_query = "src/cart_transform_run.graphql"
+export = "cart-transform-run"
+
+[capabilities]
+cart_line_price_updates = true  # ✅ required for lineUpdate.price
+
+[ui.paths]
+create = "/"
+details = "/"

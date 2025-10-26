@@ -1,0 +1,28 @@
+client_id = "ae0d53aca0aeb9dc0b0d57e3ad2b7aa3"
+name = "Conditional-Discounts"
+handle = "conditional-discounts-2"
+application_url = "https://words-ampland-io-straight.trycloudflare.com"
+embedded = true
+
+[build]
+automatically_update_urls_on_dev = true
+
+[webhooks]
+api_version = "2025-04"
+
+  [[webhooks.subscriptions]]
+  topics = ["app/uninstalled"]
+  uri = "/webhooks/app/uninstalled"
+  [[webhooks.subscriptions]]
+  topics = ["app/scopes_update"]
+  uri = "/webhooks/app/scopes_update"
+
+[access_scopes]
+scopes = "read_cart_transforms, write_cart_transforms, read_products, write_products, write_discounts, read_files, read_publications, write_publications, read_product_listings"
+
+[auth]
+redirect_urls = ["https://words-ampland-io-straight.trycloudflare.com/auth/callback", "https://words-ampland-io-straight.trycloudflare.com/auth/shopify/callback", "https://words-ampland-io-straight.trycloudflare.com/api/auth/callback"]
+
+[pos]
+embedded = false
+

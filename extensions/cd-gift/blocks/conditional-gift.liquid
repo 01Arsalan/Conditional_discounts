@@ -1,0 +1,48 @@
+{% schema %}
+{
+  "name": "Conditional Discounts",
+  "target": "body",
+  "javascript": "script.js",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Behavior",
+      "info": "If cart refresh doesn't work, you can request for custom code to make it work on your theme. Contact app support. Note: we emit 'gift:added' event on adding and removing gift product to cart.",
+    },
+    {
+      "type": "checkbox",
+      "id": "refresh_enabled",
+      "label": "Enable cart refresh on adding gift product to cart",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "info_text",
+      "label": "Enter Section ID to be refreshed on adding gift product to cart",
+      "default": "#refreshSectionID"
+    },
+    {
+      "type": "text",
+      "id": "cart_items_wrapper",
+      "label": "Enter ID of the cart items wrapper",
+      "default": "#wrapper-cart-items"
+    },
+  ]
+}
+{% endschema %}
+
+
+{% if shop.metafields.conditional_discount  %}
+  {% assign cd_raw = shop.metafields.conditional_discounts.rules | default: '{}' %}
+{% else %}
+  {% assign cd_raw = '{}' %}
+{% endif %}
+
+<script type="text/javascript">
+  window.__CD_GIFT_CONFIG_RAW = JSON.parse({{ cd_raw  }});
+  window.__CD_GIFT_SECTION_ID = {{ block.settings.info_text | json }};
+  window.__CD_CART_ITEMS_WRAPPER = {{ block.settings.cart_items_wrapper | json }};
+  window.__CD_CART_REFRESH_ENABLED = {{ block.settings.refresh_enabled | json }};
+
+  console.log("CD Gift Config:", window.__CD_GIFT_CONFIG_RAW);
+</script>

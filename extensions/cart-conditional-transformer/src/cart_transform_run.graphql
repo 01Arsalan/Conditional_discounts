@@ -1,0 +1,30 @@
+query RunInput {
+  cart {
+    lines {
+      id
+      quantity
+      sourceFlag: attribute(key: "source_page") {  
+        key
+        value
+      }
+      merchandise {
+        ... on ProductVariant {
+          id
+          product {
+            title
+          }
+        }
+      }
+      cost {
+        amountPerQuantity{
+          amount
+        }
+      }
+    }
+  }
+  cartTransform {
+    metafield(namespace: "cart_transform", key: "discount_conditions") {
+      value
+    }
+  }
+}
