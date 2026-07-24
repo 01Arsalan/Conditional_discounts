@@ -1,8 +1,3 @@
-console.log("✅ Conditional Discounts app embed loaded");
-
-// --------------------
-// Utility Functions
-// --------------------
 function getVariantId(merchandiseId) {
   if (typeof merchandiseId === 'string' && merchandiseId.startsWith('gid://')) {
     return merchandiseId.split('/').pop();
@@ -16,7 +11,6 @@ async function fetchCart() {
     const res = await window.__origFetch("/cart.js", { credentials: "same-origin" });
     return await res.json();
   } catch (err) {
-    console.error("❌ Failed to fetch cart:", err);
     return null;
   }
 }
@@ -35,14 +29,10 @@ function findCartItemByVariantId(cartItems, variantId) {
   });
 }
 
-// --------------------
-// Condition Checking
-// --------------------
 function conditionsMet(requiredProducts, cartLines, enablePageBasedDiscount, sourcePage) {
   const giftConfig = window.__CD_GIFT_CONFIG_RAW;
   const bundleData = giftConfig?.bundleData;
 
-  // Bundle shortcut
   if (bundleData?.variants?.edges?.length > 0) {
     const bundleVariantId = getVariantId(bundleData.variants.edges[0].node.id);
     if (findCartItemByVariantId(cartLines, bundleVariantId)) {
@@ -50,7 +40,6 @@ function conditionsMet(requiredProducts, cartLines, enablePageBasedDiscount, sou
     }
   }
 
-  // Page-based discount
   if (enablePageBasedDiscount === "true") {
     return requiredProducts.every(condition => {
       return cartLines.some(line => {
@@ -65,7 +54,6 @@ function conditionsMet(requiredProducts, cartLines, enablePageBasedDiscount, sou
     });
   }
 
-  // Standard discount
   return requiredProducts.every(condition => {
     return cartLines.some(line => {
       const lineVariantId = line.variant_id || line.id;
@@ -78,9 +66,6 @@ function conditionsMet(requiredProducts, cartLines, enablePageBasedDiscount, sou
   });
 }
 
-// --------------------
-// Gift Product Logic
-// --------------------
 async function removeGiftProductsFromCart(giftProducts, cartItems) {
   for (const gift of giftProducts) {
     const giftVariantId = getVariantId(gift.id);
@@ -136,13 +121,8 @@ async function ensureGiftProductsInCart(giftProducts, cartItems, giftDiscount) {
   }
 }
 
-// --------------------
-// Main Gift Cart Handler
-// --------------------
 async function addGiftToCart() {
-  if (window.__processingGiftProducts) {
-    return;
-  }
+  if (window.__processingGiftProducts) return;
   window.__processingGiftProducts = true;
 
   try {
@@ -156,26 +136,22 @@ async function addGiftToCart() {
     let giftAdded = false;
     let giftRemoved = false;
 
-    console.log("🎁 Gift product logic executed, cart.", cart);
-
     if (!conditionsMet(requiredProducts, cartItems, enablePageBasedDiscount, sourcePage)) {
       giftRemoved = await removeGiftProductsFromCart(giftData.giftProduct, cartItems);
       if (giftRemoved) {
-        document.dispatchEvent(new Event('cart:giftAdded', { detail: cart }))
+        document.dispatchEvent(new Event('cart:giftAdded', { detail: cart }));
       }
       return;
     }
 
     giftAdded = await ensureGiftProductsInCart(giftData.giftProduct, cartItems, giftData.giftDiscount);
 
-    console.log("🎁 Gift product logic executed.", giftRemoved, giftAdded);
     if (giftAdded) {
-      document.dispatchEvent(new Event('cart:giftAdded', { detail: cart }))
+      document.dispatchEvent(new Event('cart:giftAdded', { detail: cart }));
     }
     if (window.__CD_CART_REFRESH_ENABLED === true) {
       refreshCartSection();
     }
-
   } finally {
     setTimeout(() => {
       window.__processingGiftProducts = false;
@@ -183,9 +159,6 @@ async function addGiftToCart() {
   }
 }
 
-// --------------------
-// Cart Event Listeners
-// --------------------
 (function () {
   async function notifyCartChange() {
     const cart = await fetchCart();
@@ -259,18 +232,14 @@ async function addGiftToCart() {
 
 addGiftToCart();
 
-
-/* Refresh cart section Logic */
-
 function refreshCartSection() {
   const cartDrawer = document.querySelector(`${window.__CD_CART_ITEMS_WRAPPER}`);
   if (cartDrawer) {
-    const sectionId = window.__CD_GIFT_SECTION_ID.replace(/^#/, ''); // remove # if present
+    const sectionId = window.__CD_GIFT_SECTION_ID.replace(/^#/, '');
     fetch(`/?section_id=${sectionId}`)
       .then((res) => res.text())
       .then((html) => {
-        // Parse the returned HTML and find the wrapper element
-        const tempDiv = document.createElement('div'); ßß
+        const tempDiv = document.createElement('div');
         tempDiv.innerHTML = html;
         const newContent = tempDiv.querySelector(`${window.__CD_CART_ITEMS_WRAPPER}`);
         if (newContent) {
@@ -279,4 +248,3 @@ function refreshCartSection() {
       });
   }
 }
-

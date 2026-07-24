@@ -42,25 +42,9 @@ export function cartTransformRun(input) {
 
   const operations = [];
 
-  // helper to get "available lines" based on remaining quantities and page constraints
-  const getAvailableLines = (enablePageBasedDiscount, sourcePage) => {
-    return Array.from(lineState.values())
-      .filter(s => s.remaining > 0)
-      .map(s => s.line)
-      .filter(l => {
-        if (enablePageBasedDiscount) {
-          return l.sourceFlag?.key === "source_page" && l.sourceFlag?.value === sourcePage;
-        } else {
-          return l.sourceFlag == null;
-        }
-      });
-  };
-
   for (const discount of activeDiscounts) {
     const enablePageBasedDiscount = Boolean(discount.pageConfig?.enablePageDiscount);
     const sourcePage = discount.pageConfig?.pageAttribute;
-
-    const availableLines = getAvailableLines(enablePageBasedDiscount, sourcePage);
 
     // check conditions using remaining quantities
     if (!conditionsMetWithState(discount.products || [], lineState, enablePageBasedDiscount, sourcePage)) {
@@ -68,7 +52,7 @@ export function cartTransformRun(input) {
     }
 
     if (discount.bundleConfig?.enableBundling) {
-      const { ops, consumed } = buildBundlingOperationsForDiscountPartial(discount, lineState);
+      const { ops } = buildBundlingOperationsForDiscountPartial(discount, lineState);
       if (ops.length) {
         operations.push(...ops);
         // consumed already applied to lineState inside function

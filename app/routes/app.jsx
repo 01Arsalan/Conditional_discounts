@@ -7,12 +7,6 @@ import { authenticate } from "../shopify.server";
 
 export const links = () => [{ rel: "stylesheet", href: polarisStyles }];
 
-
-// export const loader = async ({ request }) => {
-//   await authenticate.admin(request);
-
-//   return { apiKey: process.env.SHOPIFY_API_KEY || "" };
-// };
 export const loader = async ({ request }) => {
   await authenticate.admin(request);
 
@@ -35,15 +29,13 @@ export default function App() {
           Home
         </Link>
         <Link to="/app/setup">Discounts</Link>
-        {/* <Link to="/api/get-discounts">Conditional Discount Setup</Link> */}
-        <Link to="/app/conditional_discount_setup">Pricing & info</Link>
+        <Link to="/app/conditional_discount_setup">Pricing & Info</Link>
       </NavMenu>
       <Outlet />
     </AppProvider>
   );
 }
 
-// Shopify needs Remix to catch some thrown responses, so that their headers are included in the response.
 export function ErrorBoundary() {
   return boundary.error(useRouteError());
 }
